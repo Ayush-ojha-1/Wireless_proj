@@ -1,0 +1,13 @@
+# Dependencies & builds
+node_modules/
+frontend/dist/
+__pycache__/
+*.py[cod]
+backend/.cache/
+.venv/
+venv/
+.env
+.DS_Store
+
+# Unrelated workspace notes
+SW5_Implementation_Plan.md
