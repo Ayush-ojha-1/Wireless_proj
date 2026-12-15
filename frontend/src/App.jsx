@@ -57,14 +57,19 @@ export default function App() {
     altitude_km: 780,
     elevation_deg: 30,
     freq_ghz: 2.0,
+    dl_freq_ghz: 2.0,
+    ul_freq_ghz: 1.98,
     bandwidth_mhz: 30,
     scs_khz: 15,
-    sat_eirp_dbw: 48.8,
-    sat_gt_db_k: 1.1,
-    beamwidth_deg: 4.4,
+    sat_dish_diameter_m: 1.4,
+    sat_aperture_eff: 0.65,
+    sat_tx_power_w: 50,
+    sat_obo_db: 2.0,
+    sat_noise_figure_db: 2.5,
     payload_type: 'transparent',
     ue_preset: 'handheld',
     env_preset: 'rural_los',
+    min_elevation_deg: 10,
     norad_id: null,
     ue_lat: 28.61,
     ue_lon: 77.21,
@@ -127,11 +132,15 @@ export default function App() {
       altitude_km: sat.altitude_km,
       elevation_deg: sat.elevation_deg >= 5 ? sat.elevation_deg : 30,
       freq_ghz: sat.freq_ghz,
+      dl_freq_ghz: sat.dl_freq_ghz ?? sat.freq_ghz,
+      ul_freq_ghz: sat.ul_freq_ghz ?? sat.freq_ghz,
       bandwidth_mhz: sat.bandwidth_mhz,
       scs_khz: sat.scs_khz,
-      sat_eirp_dbw: sat.sat_eirp_dbw,
-      sat_gt_db_k: sat.sat_gt_db_k,
-      beamwidth_deg: sat.beamwidth_deg,
+      sat_dish_diameter_m: sat.sat_dish_diameter_m ?? 1.4,
+      sat_aperture_eff: sat.sat_aperture_eff ?? 0.65,
+      sat_tx_power_w: sat.sat_tx_power_w ?? 50,
+      sat_obo_db: sat.sat_obo_db ?? 2.0,
+      sat_noise_figure_db: sat.sat_noise_figure_db ?? 2.5,
       payload_type: sat.payload_type,
       norad_id: sat.norad_id,
       ue_lat: ueCoords.lat,
@@ -592,6 +601,106 @@ export default function App() {
                     style={{ width: '100%' }}
                   />
                 </div>
+
+                {/* Satellite Dish & Transponder Controls */}
+                <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 8, marginTop: 2, display: 'flex', flexDirection: 'column', gap: 7 }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: '#38bdf8' }}>DISH & TRANSPONDER</span>
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 2 }}>
+                      <span style={{ color: '#94a3b8' }}>Sat Dish Size</span>
+                      <span className="mono" style={{ color: '#f8fafc' }}>{scenario.sat_dish_diameter_m} m</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0.2"
+                      max="10.0"
+                      step="0.1"
+                      value={scenario.sat_dish_diameter_m}
+                      onChange={(e) => setScenario((p) => ({ ...p, sat_dish_diameter_m: Number(e.target.value) }))}
+                      style={{ width: '100%' }}
+                    />
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                    <div>
+                      <div style={{ fontSize: 10, color: '#94a3b8', marginBottom: 2 }}>DL Freq (GHz)</div>
+                      <input
+                        className="ntn-input"
+                        type="number"
+                        step="0.1"
+                        min="0.4"
+                        max="50"
+                        value={scenario.dl_freq_ghz}
+                        onChange={(e) => setScenario((p) => ({ ...p, dl_freq_ghz: Number(e.target.value) || 2.0 }))}
+                      />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 10, color: '#94a3b8', marginBottom: 2 }}>UL Freq (GHz)</div>
+                      <input
+                        className="ntn-input"
+                        type="number"
+                        step="0.1"
+                        min="0.4"
+                        max="50"
+                        value={scenario.ul_freq_ghz}
+                        onChange={(e) => setScenario((p) => ({ ...p, ul_freq_ghz: Number(e.target.value) || 2.0 }))}
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                    <div>
+                      <div style={{ fontSize: 10, color: '#94a3b8', marginBottom: 2 }}>Transponder (MHz)</div>
+                      <input
+                        className="ntn-input"
+                        type="number"
+                        step="5"
+                        min="1"
+                        max="500"
+                        value={scenario.bandwidth_mhz}
+                        onChange={(e) => setScenario((p) => ({ ...p, bandwidth_mhz: Number(e.target.value) || 30 }))}
+                      />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 10, color: '#94a3b8', marginBottom: 2 }}>HPA Power (W)</div>
+                      <input
+                        className="ntn-input"
+                        type="number"
+                        step="5"
+                        min="1"
+                        max="2000"
+                        value={scenario.sat_tx_power_w}
+                        onChange={(e) => setScenario((p) => ({ ...p, sat_tx_power_w: Number(e.target.value) || 50 }))}
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                    <div>
+                      <div style={{ fontSize: 10, color: '#94a3b8', marginBottom: 2 }}>SCS (kHz)</div>
+                      <select
+                        className="ntn-select"
+                        value={scenario.scs_khz}
+                        onChange={(e) => setScenario((p) => ({ ...p, scs_khz: Number(e.target.value) }))}
+                      >
+                        {[15, 30, 60, 120].map((s) => (
+                          <option key={s} value={s}>{s} kHz</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 10, color: '#94a3b8', marginBottom: 2 }}>Payload</div>
+                      <select
+                        className="ntn-select"
+                        value={scenario.payload_type}
+                        onChange={(e) => setScenario((p) => ({ ...p, payload_type: e.target.value }))}
+                      >
+                        <option value="transparent">Transparent</option>
+                        <option value="regenerative">Regenerative</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -698,6 +807,33 @@ export default function App() {
                   </span>
                 </div>
               </div>
+
+              {evaluation.hardware?.dish_diameter_m && (
+                <div className="mono" style={{ fontSize: 10, color: '#94a3b8', background: 'rgba(0,0,0,0.28)', padding: '6px 9px', borderRadius: 6, marginBottom: 10 }}>
+                  Dish {evaluation.hardware.dish_diameter_m}m → Gain {evaluation.hardware.sat_gain_dl_dbi}/{evaluation.hardware.sat_gain_ul_dbi} dBi · Beam {evaluation.hardware.beamwidth_dl_deg}° · EIRP {evaluation.hardware.eirp_dbw} dBW
+                </div>
+              )}
+
+              {evaluation.diagnostics?.length > 0 && (
+                <div
+                  onClick={() => setCurrentView('LINK_BUDGET')}
+                  style={{
+                    cursor: 'pointer',
+                    fontSize: 11,
+                    padding: '8px 10px',
+                    borderRadius: 7,
+                    marginBottom: 10,
+                    background: evaluation.diagnostics[0].severity === 'ok' ? 'rgba(16,185,129,0.1)' : 'rgba(234,179,8,0.12)',
+                    border: `1px solid ${evaluation.diagnostics[0].severity === 'ok' ? 'rgba(16,185,129,0.35)' : 'rgba(234,179,8,0.4)'}`,
+                    color: '#e2e8f0',
+                  }}
+                >
+                  <div style={{ fontWeight: 700, fontSize: 10, color: evaluation.diagnostics[0].severity === 'ok' ? '#10b981' : '#facc15' }}>
+                    CONFIG ADVISOR ({evaluation.diagnostics.length})
+                  </div>
+                  <div style={{ marginTop: 2 }}>{evaluation.diagnostics[0].title}</div>
+                </div>
+              )}
 
               <div style={{ display: 'flex', gap: 8 }}>
                 <button
@@ -825,6 +961,11 @@ export default function App() {
         <LinkBudgetView
           evaluation={evaluation}
           scenario={scenario}
+          setScenario={setScenario}
+          presets={presets}
+          constellation={constellation}
+          selectedSatId={selectedSatId}
+          onSelectSatellite={handleSelectSatellite}
           onExportJson={handleExportJson}
           onExportCsv={handleExportCsv}
         />

@@ -166,25 +166,25 @@ def _classify_orbit(alt_km: float) -> str:
 
 
 def _infer_rf_profile(name: str, orbit_type: str) -> dict[str, Any]:
-    """Assign realistic band/EIRP/G/T parameters matching the real satellite class."""
+    """Assign realistic band, DL/UL frequencies, dish size, and HPA power matching the real satellite class."""
     upper = name.upper()
     if "IRIDIUM" in upper:
-        return {"freq_ghz": 1.62, "band_name": "L-Band (MSS)", "bandwidth_mhz": 10.0, "scs_khz": 15, "sat_eirp_dbw": 46.0, "sat_gt_db_k": -2.0, "beamwidth_deg": 12.0, "payload_type": "regenerative"}
+        return {"freq_ghz": 1.62, "dl_freq_ghz": 1.621, "ul_freq_ghz": 1.618, "band_name": "L-Band (MSS)", "bandwidth_mhz": 10.0, "scs_khz": 15, "sat_dish_diameter_m": 1.4, "sat_aperture_eff": 0.65, "sat_tx_power_w": 50.0, "sat_obo_db": 1.5, "sat_noise_figure_db": 2.5, "payload_type": "regenerative"}
     if "ONEWEB" in upper:
-        return {"freq_ghz": 11.7, "band_name": "Ku-Band", "bandwidth_mhz": 100.0, "scs_khz": 60, "sat_eirp_dbw": 52.0, "sat_gt_db_k": 10.0, "beamwidth_deg": 2.2, "payload_type": "transparent"}
+        return {"freq_ghz": 11.7, "dl_freq_ghz": 11.7, "ul_freq_ghz": 14.25, "band_name": "Ku-Band", "bandwidth_mhz": 100.0, "scs_khz": 60, "sat_dish_diameter_m": 0.85, "sat_aperture_eff": 0.65, "sat_tx_power_w": 35.0, "sat_obo_db": 2.0, "sat_noise_figure_db": 2.2, "payload_type": "transparent"}
     if "STARLINK" in upper:
-        return {"freq_ghz": 11.5, "band_name": "Ku-Band (n510)", "bandwidth_mhz": 100.0, "scs_khz": 60, "sat_eirp_dbw": 54.0, "sat_gt_db_k": 11.5, "beamwidth_deg": 2.0, "payload_type": "regenerative"}
+        return {"freq_ghz": 11.5, "dl_freq_ghz": 11.5, "ul_freq_ghz": 14.2, "band_name": "Ku-Band (n510)", "bandwidth_mhz": 100.0, "scs_khz": 60, "sat_dish_diameter_m": 0.9, "sat_aperture_eff": 0.65, "sat_tx_power_w": 45.0, "sat_obo_db": 2.0, "sat_noise_figure_db": 2.0, "payload_type": "regenerative"}
     if "O3B" in upper or "SES" in upper:
-        return {"freq_ghz": 19.7, "band_name": "Ka-Band (MEO)", "bandwidth_mhz": 100.0, "scs_khz": 60, "sat_eirp_dbw": 60.0, "sat_gt_db_k": 14.5, "beamwidth_deg": 1.2, "payload_type": "transparent"}
+        return {"freq_ghz": 19.7, "dl_freq_ghz": 19.7, "ul_freq_ghz": 29.5, "band_name": "Ka-Band (MEO)", "bandwidth_mhz": 100.0, "scs_khz": 60, "sat_dish_diameter_m": 1.2, "sat_aperture_eff": 0.68, "sat_tx_power_w": 80.0, "sat_obo_db": 2.0, "sat_noise_figure_db": 2.2, "payload_type": "transparent"}
     if "GALILEO" in upper or "GPS" in upper:
-        return {"freq_ghz": 1.575, "band_name": "L-Band", "bandwidth_mhz": 20.0, "scs_khz": 15, "sat_eirp_dbw": 48.0, "sat_gt_db_k": 2.0, "beamwidth_deg": 14.0, "payload_type": "transparent"}
+        return {"freq_ghz": 1.575, "dl_freq_ghz": 1.575, "ul_freq_ghz": 1.575, "band_name": "L-Band", "bandwidth_mhz": 20.0, "scs_khz": 15, "sat_dish_diameter_m": 1.6, "sat_aperture_eff": 0.65, "sat_tx_power_w": 60.0, "sat_obo_db": 1.5, "sat_noise_figure_db": 2.5, "payload_type": "transparent"}
     if "INMARSAT" in upper or "GSAT" in upper:
-        return {"freq_ghz": 2.0, "band_name": "S/L-Band (MSS)", "bandwidth_mhz": 30.0, "scs_khz": 15, "sat_eirp_dbw": 59.0, "sat_gt_db_k": 14.0, "beamwidth_deg": 1.5, "payload_type": "transparent"}
+        return {"freq_ghz": 2.0, "dl_freq_ghz": 2.0, "ul_freq_ghz": 1.98, "band_name": "S/L-Band (MSS)", "bandwidth_mhz": 30.0, "scs_khz": 15, "sat_dish_diameter_m": 9.0, "sat_aperture_eff": 0.65, "sat_tx_power_w": 120.0, "sat_obo_db": 2.0, "sat_noise_figure_db": 2.2, "payload_type": "transparent"}
     if orbit_type == "GEO":
-        return {"freq_ghz": 20.0, "band_name": "Ka-Band HTS", "bandwidth_mhz": 200.0, "scs_khz": 60, "sat_eirp_dbw": 65.0, "sat_gt_db_k": 18.0, "beamwidth_deg": 0.6, "payload_type": "transparent"}
+        return {"freq_ghz": 20.0, "dl_freq_ghz": 20.0, "ul_freq_ghz": 30.0, "band_name": "Ka-Band HTS", "bandwidth_mhz": 200.0, "scs_khz": 60, "sat_dish_diameter_m": 2.4, "sat_aperture_eff": 0.68, "sat_tx_power_w": 150.0, "sat_obo_db": 2.5, "sat_noise_figure_db": 2.0, "payload_type": "transparent"}
     if orbit_type == "MEO":
-        return {"freq_ghz": 20.0, "band_name": "Ka-Band MEO", "bandwidth_mhz": 100.0, "scs_khz": 60, "sat_eirp_dbw": 58.0, "sat_gt_db_k": 13.0, "beamwidth_deg": 1.5, "payload_type": "transparent"}
-    return {"freq_ghz": 2.0, "band_name": "S-Band (n256)", "bandwidth_mhz": 30.0, "scs_khz": 15, "sat_eirp_dbw": 48.8, "sat_gt_db_k": 1.1, "beamwidth_deg": 4.4, "payload_type": "transparent"}
+        return {"freq_ghz": 20.0, "dl_freq_ghz": 20.0, "ul_freq_ghz": 30.0, "band_name": "Ka-Band MEO", "bandwidth_mhz": 100.0, "scs_khz": 60, "sat_dish_diameter_m": 1.2, "sat_aperture_eff": 0.65, "sat_tx_power_w": 80.0, "sat_obo_db": 2.0, "sat_noise_figure_db": 2.2, "payload_type": "transparent"}
+    return {"freq_ghz": 2.0, "dl_freq_ghz": 2.17, "ul_freq_ghz": 1.98, "band_name": "S-Band (n256)", "bandwidth_mhz": 30.0, "scs_khz": 15, "sat_dish_diameter_m": 2.0, "sat_aperture_eff": 0.65, "sat_tx_power_w": 50.0, "sat_obo_db": 2.0, "sat_noise_figure_db": 2.5, "payload_type": "transparent"}
 
 
 def get_live_constellation(ue_lat: float = 28.61, ue_lon: float = 77.21) -> list[dict[str, Any]]:
