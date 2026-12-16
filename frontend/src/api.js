@@ -23,5 +23,7 @@ export const api = {
     request('/sweeps', { method: 'POST', body: JSON.stringify(payload) }),
   passTimeline: (payload) =>
     request('/pass', { method: 'POST', body: JSON.stringify(payload) }),
+  handover: (payload) =>
+    request('/handover', { method: 'POST', body: JSON.stringify(payload) }),
   validation: () => request('/validation'),
 };

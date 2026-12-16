@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from celestrak_live import get_live_constellation, propagate_live_pass
+from handover import simulate_live_handover
 from ntn_physics import (
     compute_link_budget,
     compute_pass_timeline,
@@ -60,6 +61,18 @@ class LinkScenarioRequest(BaseModel):
     norad_id: int | None = None
     ue_lat: float = Field(default=28.61, ge=-90.0, le=90.0)
     ue_lon: float = Field(default=77.21, ge=-180.0, le=180.0)
+
+
+class HandoverRequest(LinkScenarioRequest):
+    trigger_mode: str = Field(default="a3_measurement")
+    orbit_scope: str = Field(default="SAME")
+    horizon_min: int = Field(default=90, ge=30, le=240)
+    step_sec: int = Field(default=30, ge=10, le=120)
+    hysteresis_db: float = Field(default=2.0, ge=0.0, le=10.0)
+    ttt_sec: int = Field(default=30, ge=0, le=180)
+    elev_threshold_deg: float = Field(default=15.0, ge=5.0, le=45.0)
+    elev_margin_deg: float = Field(default=5.0, ge=0.0, le=20.0)
+    ephemeris_lead_sec: int = Field(default=60, ge=0, le=300)
 
 
 def _clean_payload(req: LinkScenarioRequest) -> dict[str, Any]:
@@ -125,6 +138,26 @@ def evaluate_pass(req: LinkScenarioRequest) -> dict[str, Any]:
         if live_pass:
             return live_pass
     return compute_pass_timeline(_clean_payload(req))
+
+
+@app.post("/api/handover")
+def evaluate_handover(req: HandoverRequest) -> dict[str, Any]:
+    """Simulate multi-satellite NTN handover over live CelesTrak SGP4 trajectories."""
+    try:
+        return simulate_live_handover(
+            scenario=_clean_payload(req),
+            trigger_mode=req.trigger_mode,
+            orbit_scope=req.orbit_scope,
+            horizon_min=req.horizon_min,
+            step_sec=req.step_sec,
+            hysteresis_db=req.hysteresis_db,
+            ttt_sec=req.ttt_sec,
+            elev_threshold_deg=req.elev_threshold_deg,
+            elev_margin_deg=req.elev_margin_deg,
+            ephemeris_lead_sec=req.ephemeris_lead_sec,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Handover simulation unavailable: {exc}") from exc
 
 
 @app.get("/api/validation")

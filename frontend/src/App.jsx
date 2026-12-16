@@ -973,7 +973,9 @@ export default function App() {
 
       {currentView === 'CHANNELS' && <ChannelsSweepsView evaluation={evaluation} sweeps={sweeps} />}
 
-      {currentView === 'PASSES' && <PassesTimingView evaluation={evaluation} passData={passData} />}
+      {currentView === 'PASSES' && (
+        <PassesTimingView evaluation={evaluation} passData={passData} scenario={scenario} setScenario={setScenario} presets={presets} />
+      )}
 
       {currentView === 'VALIDATION' && (
         <ValidationView

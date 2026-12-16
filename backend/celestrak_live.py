@@ -219,6 +219,51 @@ def get_live_constellation(ue_lat: float = 28.61, ue_lon: float = 77.21) -> list
     return results
 
 
+def get_handover_pool(orbit_scope: str = "LEO", ue_lat: float = 28.61, ue_lon: float = 77.21) -> list[dict[str, Any]]:
+    """Return a rich real-satellite pool from CelesTrak GP groups so handover simulations see real continuous passes."""
+    now = datetime.now(timezone.utc)
+    gps: list[dict[str, Any]] = []
+
+    if orbit_scope in ("LEO", "ALL"):
+        iridium = _fetch_group("iridium-NEXT")
+        oneweb = _fetch_group("oneweb")
+        # Sample OneWeb across orbital planes + full Iridium-NEXT constellation
+        step_ow = max(1, len(oneweb) // 30)
+        gps.extend(iridium + oneweb[::step_ow][:30])
+    if orbit_scope in ("MEO", "ALL"):
+        ses = [g for g in _fetch_group("ses") if float(g.get("MEAN_MOTION", 0)) > 2.5]
+        galileo = _fetch_group("galileo")
+        gps.extend(ses + galileo[:18])
+    if orbit_scope in ("GEO", "ALL"):
+        geo = [
+            g for g in _fetch_group("geo")
+            if any(k in g["OBJECT_NAME"].upper() for k in ("INMARSAT", "VIASAT", "GSAT", "INTELSAT", "ECHOSTAR"))
+        ][:10]
+        gps.extend(geo)
+
+    results: list[dict[str, Any]] = []
+    seen: set[int] = set()
+    for gp in gps:
+        norad = int(gp["NORAD_CAT_ID"])
+        if norad in seen:
+            continue
+        seen.add(norad)
+        prop = propagate_gp_at(gp, now, ue_lat, ue_lon)
+        if not prop:
+            continue
+        orbit_type = _classify_orbit(prop["altitude_km"])
+        rf = _infer_rf_profile(prop["name"], orbit_type)
+        results.append({
+            "id": str(prop["norad_id"]),
+            "orbit_type": orbit_type,
+            "source": "CelesTrak GP + SGP4",
+            "gp": gp,
+            **prop,
+            **rf,
+        })
+    return results
+
+
 def propagate_live_pass(norad_id: int, ue_lat: float, ue_lon: float, horizon_min: int = 90) -> dict[str, Any] | None:
     """Propagate a real satellite by NORAD ID over the next horizon_min minutes using SGP4."""
     live = get_live_constellation(ue_lat, ue_lon)
